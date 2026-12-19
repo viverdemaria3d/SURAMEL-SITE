@@ -7,7 +7,11 @@ Projeto **separado** do VM Gestão (código, repositório e, quando houver, banc
 próprios). Receita gratuita conhecida da Casa: Next.js + GitHub + Vercel;
 Supabase entra só no módulo 2, quando houver login.
 
-## Módulo 1 — Sala pública (este pacote)
+No ar em **suramel-site.vercel.app** (repositório
+github.com/viverdemaria3d/SURAMEL-SITE), publicado em 19 dez 2026 e
+conferido no celular de Pai Luiz.
+
+## Módulo 1 — Sala pública
 Sem login, tudo estático e rápido no celular:
 - `/` apresentação da SURAMEL
 - `/escola` Escola Filosófica SURAMEL (missão e princípios)
@@ -23,14 +27,31 @@ guardados em `src/lib/textos.js`. Regra da Casa: texto na íntegra, sem alteraç
 só Pai Luiz autoriza mudança. Material interno e sensível nunca entra no espaço
 público.
 
-Cores: preto, dourado e creme — da capa de *O Caminhante* (branco, preto e
-dourado) e do padrão das aulas (fundo preto, moldura e título dourados).
-Desenho pensado primeiro para celular: botões grandes, letra legível, sem zoom.
+## Padrão visual — claro, com botões grandes (19 dez 2026)
+A primeira versão saiu em preto/dourado/creme e Pai Luiz achou **bem
+escura**. Aprovou, a partir de imagem gerada como ideia (misto da capa
+"SURAMEL — Nossa Ancestralidade Jeje-Oyo" com a da Apostila 15, em tons
+mais claros), o **padrão claro**: fundo creme/marfim, letra marrom escura,
+dourado na moldura dupla ornamentada, no título e nos detalhes, búzios
+discretos nas laterais do hero (só CSS, sem imagem pesada) e o escuro só
+em faixa (rodapé). No celular fica claro e fácil de entender.
+
+**Regra da Casa (receio de Pai Luiz): botão sempre grande, um por linha
+no celular, mesmo quando entrar coisa nova.** O menu é uma lista de
+botões largos (ícone em círculo dourado + nome + seta, altura mínima de
+62px), com a **Sala dos filhos em dourado cheio**, em destaque. O que
+crescer vai para **dentro das páginas**, nunca aperta o menu. No
+computador o menu vira duas colunas, com os botões do mesmo tamanho e a
+Sala dos filhos ocupando a largura toda.
 
 ## Próximos módulos
 2. Login com identificação e aprovação de Pai Luiz + Sala dos filhos:
-   aulas e apostilas liberadas, calendário da Casa, pergunta do dia,
-   **link da aula ao vivo** e **gravações**.
+   as **21 aulas da Casa** (PDF, PPS ou Word), cada uma listada com a
+   **sua capa** — a primeira página de cada aula, como nas capas que
+   Pai Luiz mostrou em 19 dez 2026 — para abrir e baixar; arquivos a
+   serem fornecidos por Pai Luiz. Mais: demais aulas e apostilas
+   liberadas, calendário da Casa, pergunta do dia, **link da aula ao
+   vivo** e **gravações**. As capas não vão para a sala pública.
 3. Calendário para identificados.
 4. Administração privada: agenda, cadastro dos filhos, mensalidades e
    contribuições, documentos internos, backup.

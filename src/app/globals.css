@@ -1,16 +1,168 @@
-:root{--preto:#11100d;--preto2:#1c1a15;--dourado:#b8860b;--dourado-claro:#d9a92c;--creme:#faf6ec;--papel:#fffdf7;--texto:#2a261d;--suave:#6b6350}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--creme);color:var(--texto);font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.65}
-a{color:inherit}.topo{background:var(--preto);color:var(--creme);border-bottom:4px solid var(--dourado);position:sticky;top:0;z-index:10}
-.topo-in{max-width:1080px;margin:auto;padding:14px 18px}.marca{text-decoration:none;display:block}.marca strong{font-size:30px;letter-spacing:3px;color:var(--dourado-claro);display:block;line-height:1.1}.marca span{font-size:14px;letter-spacing:1px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}nav a{text-decoration:none;padding:10px 14px;border:1px solid #554a2e;border-radius:999px;font-size:16px;min-height:48px;display:inline-flex;align-items:center}nav a:hover,nav a:focus{background:var(--dourado);color:#fff}
-nav a.sala{background:var(--dourado);color:#fff;font-weight:bold}
+/* SURAMEL — padrão claro adotado por Pai Luiz em 19 dez 2026.
+   Fundo creme/marfim, letra marrom escura, dourado na moldura, no título
+   e nos detalhes; o marrom bem escuro só aparece em faixa (rodapé).
+   REGRA DA CASA: botão sempre grande, um por linha no celular, mesmo
+   quando entrar coisa nova — o crescimento vai para dentro das páginas,
+   nunca aperta o menu. */
+:root{
+  --creme:#f8f1de;
+  --marfim:#fffdf6;
+  --papel:#fffaf0;
+  --texto:#33261a;
+  --suave:#6f5b40;
+  --dourado:#a87b12;
+  --dourado-escuro:#8a6508;
+  --dourado-claro:#d9a92c;
+  --linha:#dcc48c;
+  --faixa:#241a10;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(168,123,18,.10) 1px, transparent 0) 0 0/26px 26px,
+    var(--creme);
+  color:var(--texto);
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:18px;
+  line-height:1.65;
+}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--dourado-escuro);outline-offset:2px}
+
+/* ---------- Topo e menu de botões grandes ---------- */
+.topo{background:var(--marfim);border-bottom:4px solid var(--dourado)}
+.topo-in{max-width:900px;margin:auto;padding:20px 18px 22px}
+.marca{text-decoration:none;display:block;text-align:center}
+.marca strong{
+  display:block;font-size:36px;line-height:1.1;letter-spacing:5px;
+  color:var(--dourado-escuro);
+}
+.marca span{display:block;margin-top:4px;font-size:15px;letter-spacing:1px;color:var(--suave)}
+nav{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+nav a{
+  display:flex;align-items:center;gap:14px;
+  min-height:62px;padding:10px 18px;
+  background:var(--papel);
+  border:1.5px solid var(--linha);border-radius:14px;
+  box-shadow:0 1px 3px rgba(90,64,10,.10);
+  text-decoration:none;font-size:20px;color:var(--texto);
+}
+nav a:hover,nav a:focus{background:#fdf3d8;border-color:var(--dourado)}
+nav .icone{
+  flex:none;width:42px;height:42px;border-radius:50%;
+  border:1.5px solid var(--dourado);
+  display:grid;place-items:center;
+  color:var(--dourado-escuro);font-size:20px;line-height:1;
+  background:var(--marfim);
+}
+nav .seta{margin-left:auto;color:var(--dourado);font-size:26px;line-height:1}
+nav a.sala{
+  background:linear-gradient(180deg,#e3b83e,var(--dourado-claro) 55%,#bd8c14);
+  border-color:var(--dourado-escuro);
+  color:#2e2003;font-weight:bold;
+}
+nav a.sala .icone{border-color:#7a5a08;color:#5c4304;background:rgba(255,253,246,.35)}
+nav a.sala .seta{color:#5c4304}
+nav a.sala:hover,nav a.sala:focus{background:linear-gradient(180deg,#eec95a,#e0b234 55%,#c99a1d)}
+
+/* ---------- Conteúdo ---------- */
 main{max-width:900px;margin:auto;padding:28px 18px 60px}
-.hero{background:var(--preto);color:var(--creme);border:2px solid var(--dourado);outline:6px double var(--dourado);outline-offset:-14px;text-align:center;padding:52px 24px;margin:8px 0 34px}
-.hero .pequeno{color:var(--dourado-claro);letter-spacing:2px;text-transform:uppercase;font-size:15px}.hero h1{font-size:44px;line-height:1.15;margin:14px 0}.hero .lema{color:var(--dourado-claro);font-size:22px;letter-spacing:2px}.hero blockquote{font-style:italic;max-width:640px;margin:26px auto 0}
-h1.pagina{font-size:38px;line-height:1.2;color:var(--preto);border-bottom:3px solid var(--dourado);padding-bottom:12px}h2{color:#8a6508;margin-top:34px}
-.cartao{background:var(--papel);border:1px solid #e3d7b8;border-left:6px solid var(--dourado);padding:22px;margin:18px 0;border-radius:10px}
-.grade{display:grid;gap:16px}.botao{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 22px;background:var(--dourado);color:#fff;text-decoration:none;font-weight:bold;border-radius:10px;font-size:18px}.botao.secundario{background:var(--preto)}
+
+/* Hero no padrão da imagem aprovada: moldura dourada dupla ornamentada,
+   SURAMEL em dourado, búzios discretos nas laterais (só CSS, sem imagem
+   pesada — internet fraca na Fazendinha). */
+.hero{
+  position:relative;text-align:center;
+  background:linear-gradient(180deg,var(--marfim),#fbf3dd);
+  border:2px solid var(--dourado);
+  outline:5px double var(--dourado);outline-offset:-13px;
+  padding:52px 46px 44px;margin:8px 0 34px;
+}
+.hero .canto{position:absolute;color:var(--dourado);font-size:22px;line-height:1}
+.hero .canto.tl{top:12px;left:14px}
+.hero .canto.tr{top:12px;right:14px;transform:scaleX(-1)}
+.hero .canto.bl{bottom:12px;left:14px;transform:scaleY(-1)}
+.hero .canto.br{bottom:12px;right:14px;transform:scale(-1)}
+.hero .buzio{
+  position:absolute;top:50%;width:30px;height:48px;
+  transform:translateY(-50%);
+  border-radius:50%;
+  background:radial-gradient(ellipse at 38% 32%,#ffffff,#f3e8cf 70%,#e2d2ab);
+  border:1.5px solid var(--dourado);
+  box-shadow:0 0 0 5px rgba(217,169,44,.14),0 0 0 6.5px var(--linha);
+}
+.hero .buzio::after{
+  content:"";position:absolute;top:14%;bottom:14%;left:50%;
+  width:3px;margin-left:-1.5px;border-radius:2px;
+  background:repeating-linear-gradient(180deg,#5c4a22 0 4px,#8a733c 4px 7px);
+}
+.hero .buzio.esq{left:12px}
+.hero .buzio.dir{right:12px}
+.hero .pequeno{color:var(--suave);letter-spacing:2px;text-transform:uppercase;font-size:14.5px}
+.hero h1{
+  margin:12px 0 8px;line-height:1.1;letter-spacing:4px;
+  font-size:clamp(42px,11vw,66px);
+  color:var(--dourado-escuro);
+  background:linear-gradient(180deg,#c9971c,#8a6508);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.hero .nacao{font-size:22px;letter-spacing:1px}
+.hero .lema{color:var(--dourado-escuro);font-size:21px;letter-spacing:2px;margin:16px 0 0}
+.hero .ornamento{color:var(--dourado);letter-spacing:8px;margin:18px 0 0;font-size:16px}
+.hero blockquote{font-style:italic;max-width:620px;margin:18px auto 0;color:#4a3823}
+.hero .ancestralidade{
+  margin:24px 0 0;font-size:14px;letter-spacing:4px;
+  text-transform:uppercase;color:var(--suave);
+}
+
+h1.pagina{
+  font-size:38px;line-height:1.2;color:var(--texto);
+  border-bottom:3px solid var(--dourado);padding-bottom:12px;
+}
+h2{color:var(--dourado-escuro);margin-top:34px}
+.cartao{
+  background:var(--marfim);border:1px solid var(--linha);
+  border-left:6px solid var(--dourado);
+  padding:22px;margin:18px 0;border-radius:12px;
+}
+.grade{display:grid;gap:16px}
+.grade .cartao{margin:0}
+.botao{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:62px;padding:14px 22px;margin-top:16px;
+  background:linear-gradient(180deg,#e3b83e,var(--dourado-claro) 55%,#bd8c14);
+  border:1.5px solid var(--dourado-escuro);border-radius:14px;
+  color:#2e2003;text-decoration:none;font-weight:bold;font-size:19px;
+  text-align:center;
+}
+.botao:hover,.botao:focus{background:linear-gradient(180deg,#eec95a,#e0b234 55%,#c99a1d)}
+.botao.secundario{background:var(--papel);color:var(--texto);border-color:var(--dourado)}
+.botao.secundario:hover,.botao.secundario:focus{background:#fdf3d8}
 .citacao{font-style:italic;text-align:center;font-size:21px;color:#5c4a12;padding:10px}
-.aviso{background:#fff3d6;border:2px dashed var(--dourado);padding:18px;border-radius:10px}
-ul.grande li{margin:10px 0}footer{background:var(--preto);color:var(--creme);text-align:center;padding:34px 18px;border-top:4px solid var(--dourado)}footer .lema{color:var(--dourado-claro);letter-spacing:2px}
-@media(min-width:760px){.grade{grid-template-columns:1fr 1fr}.hero h1{font-size:58px}body{font-size:19px}}
+.aviso{background:#fff6dd;border:2px dashed var(--dourado);padding:20px;border-radius:12px}
+ul.grande li{margin:10px 0}
+
+/* Rodapé: a única faixa escura da página. */
+footer{
+  background:var(--faixa);color:#f3e9d2;text-align:center;
+  padding:34px 18px;border-top:4px solid var(--dourado);
+}
+footer .lema{color:var(--dourado-claro);letter-spacing:2px}
+
+/* Computador: menu em duas colunas, botões continuam grandes;
+   a Sala dos filhos ocupa a largura toda, em destaque. */
+@media(min-width:760px){
+  body{font-size:19px}
+  .marca strong{font-size:42px}
+  nav{display:grid;grid-template-columns:1fr 1fr}
+  nav a.sala{grid-column:1/-1}
+  .grade{grid-template-columns:1fr 1fr}
+  .hero{padding:60px 72px 50px}
+  .hero .buzio{width:36px;height:58px}
+  .hero .buzio.esq{left:20px}
+  .hero .buzio.dir{right:20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

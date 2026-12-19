@@ -1,0 +1,16 @@
+:root{--preto:#11100d;--preto2:#1c1a15;--dourado:#b8860b;--dourado-claro:#d9a92c;--creme:#faf6ec;--papel:#fffdf7;--texto:#2a261d;--suave:#6b6350}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--creme);color:var(--texto);font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.65}
+a{color:inherit}.topo{background:var(--preto);color:var(--creme);border-bottom:4px solid var(--dourado);position:sticky;top:0;z-index:10}
+.topo-in{max-width:1080px;margin:auto;padding:14px 18px}.marca{text-decoration:none;display:block}.marca strong{font-size:30px;letter-spacing:3px;color:var(--dourado-claro);display:block;line-height:1.1}.marca span{font-size:14px;letter-spacing:1px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}nav a{text-decoration:none;padding:10px 14px;border:1px solid #554a2e;border-radius:999px;font-size:16px;min-height:48px;display:inline-flex;align-items:center}nav a:hover,nav a:focus{background:var(--dourado);color:#fff}
+nav a.sala{background:var(--dourado);color:#fff;font-weight:bold}
+main{max-width:900px;margin:auto;padding:28px 18px 60px}
+.hero{background:var(--preto);color:var(--creme);border:2px solid var(--dourado);outline:6px double var(--dourado);outline-offset:-14px;text-align:center;padding:52px 24px;margin:8px 0 34px}
+.hero .pequeno{color:var(--dourado-claro);letter-spacing:2px;text-transform:uppercase;font-size:15px}.hero h1{font-size:44px;line-height:1.15;margin:14px 0}.hero .lema{color:var(--dourado-claro);font-size:22px;letter-spacing:2px}.hero blockquote{font-style:italic;max-width:640px;margin:26px auto 0}
+h1.pagina{font-size:38px;line-height:1.2;color:var(--preto);border-bottom:3px solid var(--dourado);padding-bottom:12px}h2{color:#8a6508;margin-top:34px}
+.cartao{background:var(--papel);border:1px solid #e3d7b8;border-left:6px solid var(--dourado);padding:22px;margin:18px 0;border-radius:10px}
+.grade{display:grid;gap:16px}.botao{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 22px;background:var(--dourado);color:#fff;text-decoration:none;font-weight:bold;border-radius:10px;font-size:18px}.botao.secundario{background:var(--preto)}
+.citacao{font-style:italic;text-align:center;font-size:21px;color:#5c4a12;padding:10px}
+.aviso{background:#fff3d6;border:2px dashed var(--dourado);padding:18px;border-radius:10px}
+ul.grande li{margin:10px 0}footer{background:var(--preto);color:var(--creme);text-align:center;padding:34px 18px;border-top:4px solid var(--dourado)}footer .lema{color:var(--dourado-claro);letter-spacing:2px}
+@media(min-width:760px){.grade{grid-template-columns:1fr 1fr}.hero h1{font-size:58px}body{font-size:19px}}

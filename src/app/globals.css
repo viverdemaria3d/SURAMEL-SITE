@@ -166,3 +166,31 @@ footer .lema{color:var(--dourado-claro);letter-spacing:2px}
   .hero .buzio.dir{right:20px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---------- Módulo 2: Sala dos filhos (formulários e capas) ---------- */
+.formulario{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.formulario label{display:flex;flex-direction:column;gap:6px;font-weight:bold}
+.formulario input,.formulario textarea,.formulario select{
+  font:inherit;font-weight:normal;min-height:56px;padding:12px 14px;
+  background:var(--marfim);border:1.5px solid var(--linha);border-radius:12px;color:var(--texto);
+}
+.formulario input:focus,.formulario textarea:focus,.formulario select:focus{outline:3px solid var(--dourado);border-color:var(--dourado)}
+.formulario label.caixa{flex-direction:row;align-items:center;gap:12px}
+.formulario label.caixa input{width:28px;height:28px;min-height:28px}
+button.botao{font:inherit;cursor:pointer}
+button.botao:disabled{opacity:.6}
+.detalhe-botao{display:block;font-size:15px;color:var(--suave);font-weight:normal}
+.aula .capa{width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--dourado);border-radius:10px;background:var(--papel)}
+.capa-reserva{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(180deg,var(--marfim),#fbf3dd);
+  outline:5px double var(--dourado);outline-offset:-12px;color:var(--dourado-escuro);
+}
+.capa-reserva span{letter-spacing:4px;font-size:15px}
+.capa-reserva strong{font-size:56px;line-height:1}
+.capa-reserva small{letter-spacing:3px;text-transform:uppercase;color:var(--suave)}
+.pequeno{color:var(--suave);letter-spacing:2px;text-transform:uppercase;font-size:14px}
+
+/* Níveis/liberações (admin): caixa de marcar fora de formulário também. */
+label.caixa{display:flex;align-items:center;gap:12px;font-weight:bold;margin-top:16px;min-height:56px}
+label.caixa input{width:28px;height:28px;flex:none}

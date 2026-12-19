@@ -7,5 +7,5 @@ export default function Page(){return(<><h1 className="pagina">Aulas</h1>
 <Link className="botao" href="/sala-dos-filhos">Ir para a Sala dos filhos</Link></section>
 <section className="cartao"><h2>Gravações das aulas</h2>
 <p>As aulas ao vivo poderão ser gravadas e guardadas no espaço de aulas da Sala dos filhos, para rever depois com calma.</p></section>
-<div className="aviso"><strong>Quer participar?</strong><p>Fale com a Casa pela página de contato. O cadastro com identificação e aprovação será aberto no próximo módulo do site.</p>
+<div className="aviso"><strong>Quer participar?</strong><p>Fale com a Casa pela página de contato. O cadastro com identificação e aprovação de Pai Luiz é feito na Sala dos filhos.</p>
 <Link className="botao secundario" href="/contato">Contato</Link></div></>)}

@@ -81,6 +81,16 @@ Sala mostra aviso de preparação.
   (título, capa, arquivo, nível mínimo, mostrar/ocultar), gravação e
   pergunta. Financeiro fica para o módulo 3.
 
+**Aprofundamento de 21 dez 2026** (pedido de Pai Luiz: a abertura estava
+"muito clarinha e sem vida"): creme mais dourado, marrom mais presente,
+botões e moldura com contraste maior — o padrão claro continua, sem
+voltar ao escuro demais. Na mesma atualização nasceu o **ícone da
+SURAMEL no celular**: manifest + ícones dourados em `public/icons`
+(S em moldura dupla sobre o marrom da faixa, da identidade do site),
+botão grande no rodapé **"Pôr o ícone da SURAMEL neste celular"** com o
+caminho do Android e do iPhone, e service worker mínimo sem guardar
+cópia de página (a Sala nunca mostra tela velha).
+
 ## Próximos módulos
 3. Administração privada completa: agenda interna, cadastro dos filhos,
    mensalidades e contribuições, documentos internos, backup.

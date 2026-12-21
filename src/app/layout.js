@@ -1,9 +1,29 @@
 import "./globals.css";
 import Link from "next/link";
+import InstalarIcone from "@/components/InstalarIcone";
 
 export const metadata = {
   title: "SURAMEL — Sociedade de Umbanda e Religião Africana Mensageiros da Luz",
   description: "Nação Jeje-Oió, Capão da Canoa/RS. Conhecer, Equilibrar, Evoluir.",
+  // Ícone na tela inicial do celular (21 dez 2026): manifest + ícones
+  // dourados em public/icons, gerados da identidade da Casa.
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icone-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icone-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "SURAMEL",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport = {
+  themeColor: "#1d130a",
 };
 
 /* Menu em botões grandes, um por linha no celular (regra da Casa, 19 dez
@@ -49,6 +69,7 @@ export default function RootLayout({ children }) {
           <div>SURAMEL — Nação Jeje-Oió</div>
           <div>Capão da Canoa – Rio Grande do Sul – Brasil</div>
           <p className="lema">Conhecer • Equilibrar • Evoluir</p>
+          <InstalarIcone />
         </footer>
       </body>
     </html>

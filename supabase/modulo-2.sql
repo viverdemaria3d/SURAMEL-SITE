@@ -177,6 +177,15 @@ alter table public.avisos enable row level security;
 alter table public.gravacoes enable row level security;
 alter table public.perguntas enable row level security;
 
+-- Permissões da API: projetos novos do Supabase NÃO expõem tabelas novas
+-- automaticamente. Sem estes GRANTs, o site (papel authenticated) não lê
+-- nem o próprio perfil, mesmo com as policies certas abaixo.
+-- Quem pode ver o quê continua sendo decidido pelas policies (RLS).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.perfis, public.configuracoes,
+  public.niveis, public.materiais, public.liberacoes, public.eventos,
+  public.avisos, public.gravacoes, public.perguntas to authenticated;
+
 -- Perfis: cada um vê o seu; administração vê e decide todos.
 -- Ninguém se aprova sozinho: atualizar perfil é só da administração.
 drop policy if exists perfis_ver on public.perfis;

@@ -22,3 +22,13 @@ export const manifesto = [
 "Por isso, caminhamos. Não para sermos maiores que os outros, mas para sermos melhores do que fomos ontem."];
 export const compromissos = ["Honrar a ancestralidade com gratidão e responsabilidade.","Fortalecer o Axé por meio de atitudes conscientes.","Estudar continuamente e compartilhar o conhecimento.","Servir à comunidade com humildade e respeito.","Promover a paz, a justiça e a dignidade humana.","Preservar o legado espiritual para as futuras gerações."];
 export const compromissoFinal = ["Que minhas palavras sejam coerentes com minhas atitudes.","Que minhas atitudes fortaleçam o Axé.","Que meu Axé seja sempre colocado a serviço da vida."];
+// Prólogo e Epílogo aprovados por Luiz em 21 dez 2026 ("simples e objetivo").
+export const prologo = [
+"Estas aulas não nasceram de um dia para o outro. Foram mais de quarenta anos de caminhada, de escuta, de obrigação cumprida e de silêncio guardado, até que cada ensinamento encontrasse a sua palavra.",
+"Aqui o filho encontra o Ori e os arquétipos, a cozinha e os assentamentos, a hierarquia e a conduta, os chacras e a ancestralidade, os Odus e os Axés. Encontra também o que não se aprende em livro: a responsabilidade de quem recebe, o respeito por quem veio antes e a certeza de que conhecimento sem fundamento vira confusão.",
+"Nada aqui foi feito para impressionar. Foi feito para formar. Cada aula é um degrau, e nenhum degrau se pula: quem quer subir, primeiro aprende a firmar o pé.",
+"Que estas páginas sejam lidas com calma, relidas com humildade e vividas com verdade. Porque na Casa, aprender não é acumular informação — é transformar a própria caminhada."];
+export const prologoFecho = "Axé.";
+export const epilogo = [
+"Se chegaste até aqui, não terminaste: começaste. A última pergunta não é a 365 — é a que vais fazer a ti mesmo amanhã, quando ninguém estiver olhando.",
+"Leva contigo o fundamento, guarda o que é da Casa e caminha. Os que vieram antes abriram o caminho; agora é a tua vez de não deixar a mata fechar."];

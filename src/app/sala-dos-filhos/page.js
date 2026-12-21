@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import SalaShell from "../../components/SalaShell";
+import { prologo, prologoFecho } from "../../lib/textos";
 
 const botoes = [
   { href: "/sala-dos-filhos/aulas", icone: "❦", nome: "Aulas e materiais da Casa", detalhe: "21 aulas, O Caminhante e Árvore de Antepassados" },
@@ -15,6 +16,11 @@ export default function Page() {
     <SalaShell titulo="Sala dos filhos">
       {({ perfil }) => (<>
         <p>Bem-vindo(a), <strong>{perfil.nome || "filho(a)"}</strong>.</p>
+        <section className="cartao" aria-label="Prólogo">
+          <h2>Prólogo</h2>
+          {prologo.map((p, i) => <p key={i}>{p}</p>)}
+          <p><strong>{prologoFecho}</strong></p>
+        </section>
         <nav aria-label="Sala dos filhos">
           {botoes.map(b => (
             <Link key={b.href} href={b.href}>

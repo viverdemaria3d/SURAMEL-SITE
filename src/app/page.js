@@ -11,6 +11,7 @@ export default function Home() {
         <span className="canto br" aria-hidden="true">❦</span>
         <span className="buzio esq" aria-hidden="true"></span>
         <span className="buzio dir" aria-hidden="true"></span>
+        <img className="logo" src="/logo-suramel.png" alt="Logo da SURAMEL: pomba branca, espadas cruzadas e âncora azul" width="640" height="640" />
         <div className="pequeno">
           Sociedade de Umbanda e Religião Africana Mensageiros da Luz
         </div>

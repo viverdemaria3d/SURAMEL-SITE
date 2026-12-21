@@ -1,29 +1,37 @@
-/* SURAMEL — padrão claro adotado por Pai Luiz em 19 dez 2026, aprofundado
-   em 21 dez 2026 a pedido dele ("muito clarinha e sem vida"): creme mais
-   dourado, marrom mais presente, contraste maior — sem voltar ao escuro
-   demais da primeira versão. O marrom bem escuro segue só em faixa
-   (rodapé) e no ícone do celular.
+/* SURAMEL — padrão claro adotado por Pai Luiz em 19 dez 2026. Em 21 dez
+   ele aprovou o funcionamento, mas achou o creme/dourado "muito rosado e
+   nada a ver com a SURAMEL": base marfim neutra e as cores da Casa —
+   azul, verde e vermelho — só como acentos discretos (fio tricolor,
+   ícones do menu, bordas e faixa), com dourado apenas como fio de
+   ligação. Contraste forte para os olhos dele.
    REGRA DA CASA: botão sempre grande, um por linha no celular, mesmo
    quando entrar coisa nova — o crescimento vai para dentro das páginas,
    nunca aperta o menu. */
 :root{
-  --creme:#eedcae;
-  --marfim:#fdf6e0;
-  --papel:#f8ebc8;
-  --texto:#2b1e11;
-  --suave:#5c4527;
-  --dourado:#96690a;
-  --dourado-escuro:#755204;
-  --dourado-claro:#c9971c;
-  --linha:#c3a04e;
-  --faixa:#1d130a;
+  --creme:#dbe9f8;
+  --marfim:#f4f9ff;
+  --papel:#e8f1fb;
+  --texto:#1f2521;
+  --suave:#4c554e;
+  --azul:#174a7c;
+  --marinho:#0a2a5e;
+  --azul-escuro:#0f3357;
+  --verde:#17613f;
+  --verde-escuro:#0f4a2f;
+  --vermelho:#9c2b2e;
+  --vermelho-escuro:#7c1f22;
+  --dourado:#8a6d1f;
+  --dourado-escuro:#6d5514;
+  --dourado-claro:#c9a94e;
+  --linha:#0a2a5e;
+  --faixa:#0a2a5e;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0;
   background:
-    radial-gradient(circle at 1px 1px, rgba(150,105,10,.18) 1px, transparent 0) 0 0/26px 26px,
+    radial-gradient(circle at 1px 1px, rgba(23,74,124,.13) 1px, transparent 0) 0 0/26px 26px,
     var(--creme);
   color:var(--texto);
   font-family:Georgia,'Times New Roman',serif;
@@ -31,15 +39,15 @@ body{
   line-height:1.65;
 }
 a{color:inherit}
-a:focus-visible{outline:3px solid var(--dourado-escuro);outline-offset:2px}
+a:focus-visible{outline:3px solid var(--vermelho);outline-offset:2px}
 
 /* ---------- Topo e menu de botões grandes ---------- */
-.topo{background:linear-gradient(180deg,var(--marfim),#f1dfb2);border-bottom:5px solid var(--dourado);box-shadow:0 2px 8px rgba(90,64,10,.18)}
+.topo{background:linear-gradient(180deg,var(--marfim),#e2eefb);border-top:7px solid;border-image:linear-gradient(90deg,var(--azul) 0 33%,var(--verde) 33% 66%,var(--vermelho) 66%) 1;border-bottom:2px solid var(--linha);box-shadow:0 2px 8px rgba(16,42,51,.16)}
 .topo-in{max-width:900px;margin:auto;padding:20px 18px 22px}
 .marca{text-decoration:none;display:block;text-align:center}
 .marca strong{
   display:block;font-size:36px;line-height:1.1;letter-spacing:5px;
-  color:var(--dourado-escuro);
+  color:var(--azul-escuro);
 }
 .marca span{display:block;margin-top:4px;font-size:15px;letter-spacing:1px;color:var(--suave)}
 nav{display:flex;flex-direction:column;gap:10px;margin-top:18px}
@@ -48,26 +56,29 @@ nav a{
   min-height:62px;padding:10px 18px;
   background:linear-gradient(180deg,var(--marfim),var(--papel));
   border:2px solid var(--linha);border-radius:14px;
-  box-shadow:0 2px 5px rgba(90,64,10,.20);
+  box-shadow:0 2px 5px rgba(16,42,51,.14);
   text-decoration:none;font-size:20px;color:var(--texto);
 }
-nav a:hover,nav a:focus{background:linear-gradient(180deg,#fdf3d8,#f4e2b4);border-color:var(--dourado)}
+nav a:hover,nav a:focus{background:linear-gradient(180deg,#f4f9ff,#dcebf9);border-color:var(--azul)}
 nav .icone{
   flex:none;width:42px;height:42px;border-radius:50%;
-  border:2px solid var(--dourado-escuro);
+  border:2px solid rgba(255,255,255,.75);
   display:grid;place-items:center;
-  color:#4a3403;font-size:20px;line-height:1;
-  background:linear-gradient(180deg,#e8c354,#c9971c);
+  color:#fff;font-size:20px;line-height:1;
+  background:var(--azul);
 }
-nav .seta{margin-left:auto;color:var(--dourado);font-size:26px;line-height:1}
+nav .seta{margin-left:auto;color:var(--verde);font-size:26px;line-height:1}
 nav a.sala{
-  background:linear-gradient(180deg,#e0b234,#c9971c 55%,#a87b12);
-  border-color:#5c4304;
-  color:#241a03;font-weight:bold;
+  background:linear-gradient(90deg,var(--azul-escuro),var(--verde-escuro) 52%,var(--vermelho-escuro));
+  border-color:var(--azul-escuro);
+  color:#fff;font-weight:bold;
 }
-nav a.sala .icone{border-color:#fff3d0;color:#4a3403;background:rgba(253,246,224,.85)}
-nav a.sala .seta{color:#4a3403}
-nav a.sala:hover,nav a.sala:focus{background:linear-gradient(180deg,#e8bc3c,#c9971c 55%,#a87b12)}
+nav a.sala .icone{border-color:rgba(255,255,255,.8);color:#fff;background:var(--vermelho)}
+nav a.sala .seta{color:#fff}
+nav a.sala:hover,nav a.sala:focus{background:linear-gradient(90deg,var(--azul),var(--verde) 52%,var(--vermelho))}
+/* Cores da Casa nos ícones do menu, em rodízio discreto. */
+nav a:nth-child(3n+2) .icone{background:var(--verde)}
+nav a:nth-child(3n) .icone{background:var(--vermelho)}
 
 /* ---------- Conteúdo ---------- */
 main{max-width:900px;margin:auto;padding:28px 18px 60px}
@@ -77,13 +88,13 @@ main{max-width:900px;margin:auto;padding:28px 18px 60px}
    pesada — internet fraca na Fazendinha). */
 .hero{
   position:relative;text-align:center;
-  background:linear-gradient(180deg,var(--marfim),#f0dcae);
-  border:3px solid var(--dourado);
-  outline:5px double var(--dourado);outline-offset:-14px;
-  box-shadow:0 4px 14px rgba(90,64,10,.25);
+  background:linear-gradient(180deg,var(--marfim),#e8f1fb);
+  border:3px solid var(--marinho);
+  outline:5px double var(--marinho);outline-offset:-14px;
+  box-shadow:0 4px 14px rgba(16,42,51,.20);
   padding:52px 46px 44px;margin:8px 0 34px;
 }
-.hero .canto{position:absolute;color:var(--dourado);font-size:22px;line-height:1}
+.hero .canto{position:absolute;color:var(--vermelho);font-size:22px;line-height:1}
 .hero .canto.tl{top:12px;left:14px}
 .hero .canto.tr{top:12px;right:14px;transform:scaleX(-1)}
 .hero .canto.bl{bottom:12px;left:14px;transform:scaleY(-1)}
@@ -92,30 +103,31 @@ main{max-width:900px;margin:auto;padding:28px 18px 60px}
   position:absolute;top:50%;width:30px;height:48px;
   transform:translateY(-50%);
   border-radius:50%;
-  background:radial-gradient(ellipse at 38% 32%,#fffdf6,#ecd9a8 70%,#cdb06a);
+  background:radial-gradient(ellipse at 38% 32%,#f4f9ff,#e9dfc4 70%,#c9b98d);
   border:1.5px solid var(--dourado);
-  box-shadow:0 0 0 5px rgba(201,151,28,.22),0 0 0 6.5px var(--linha);
+  box-shadow:0 0 0 5px rgba(23,97,63,.16),0 0 0 6.5px var(--linha);
 }
 .hero .buzio::after{
   content:"";position:absolute;top:14%;bottom:14%;left:50%;
   width:3px;margin-left:-1.5px;border-radius:2px;
-  background:repeating-linear-gradient(180deg,#5c4a22 0 4px,#8a733c 4px 7px);
+  background:repeating-linear-gradient(180deg,#3d4a42 0 4px,#7a846f 4px 7px);
 }
 .hero .buzio.esq{left:12px}
 .hero .buzio.dir{right:12px}
+.hero .logo{width:min(230px,62vw);height:auto;display:block;margin:0 auto 18px;border-radius:50%}
 .hero .pequeno{color:var(--suave);letter-spacing:2px;text-transform:uppercase;font-size:14.5px}
 .hero h1{
   margin:12px 0 8px;line-height:1.1;letter-spacing:4px;
   font-size:clamp(42px,11vw,66px);
-  color:var(--dourado-escuro);
-  background:linear-gradient(180deg,#b9820f,#6e4d05);
+  color:var(--azul-escuro);
+  background:linear-gradient(180deg,var(--azul),var(--azul-escuro));
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;
 }
 .hero .nacao{font-size:22px;letter-spacing:1px}
-.hero .lema{color:var(--dourado-escuro);font-size:21px;letter-spacing:2px;margin:16px 0 0}
-.hero .ornamento{color:var(--dourado);letter-spacing:8px;margin:18px 0 0;font-size:16px}
-.hero blockquote{font-style:italic;max-width:620px;margin:18px auto 0;color:#3d2c18}
+.hero .lema{color:var(--verde-escuro);font-size:21px;letter-spacing:2px;margin:16px 0 0}
+.hero .ornamento{color:var(--vermelho);letter-spacing:8px;margin:18px 0 0;font-size:16px}
+.hero blockquote{font-style:italic;max-width:620px;margin:18px auto 0;color:#2c3831}
 .hero .ancestralidade{
   margin:24px 0 0;font-size:14px;letter-spacing:4px;
   text-transform:uppercase;color:var(--suave);
@@ -123,40 +135,42 @@ main{max-width:900px;margin:auto;padding:28px 18px 60px}
 
 h1.pagina{
   font-size:38px;line-height:1.2;color:var(--texto);
-  border-bottom:3px solid var(--dourado);padding-bottom:12px;
+  border-bottom:3px solid var(--verde);padding-bottom:12px;
 }
-h2{color:var(--dourado-escuro);margin-top:34px}
+h2{color:var(--azul-escuro);margin-top:34px}
 .cartao{
-  background:linear-gradient(180deg,var(--marfim),#f7ead0);
+  background:linear-gradient(180deg,var(--marfim),#e8f1fb);
   border:1.5px solid var(--linha);
-  border-left:7px solid var(--dourado);
-  box-shadow:0 2px 6px rgba(90,64,10,.15);
+  border-left:7px solid var(--azul);
+  box-shadow:0 2px 6px rgba(16,42,51,.13);
   padding:22px;margin:18px 0;border-radius:12px;
 }
+.cartao:nth-of-type(3n+2){border-left-color:var(--verde)}
+.cartao:nth-of-type(3n){border-left-color:var(--vermelho)}
 .grade{display:grid;gap:16px}
 .grade .cartao{margin:0}
 .botao{
   display:flex;align-items:center;justify-content:center;gap:10px;
   width:100%;min-height:62px;padding:14px 22px;margin-top:16px;
-  background:linear-gradient(180deg,#e0b234,#c9971c 55%,#a87b12);
-  border:2px solid #5c4304;border-radius:14px;
-  color:#241a03;
+  background:linear-gradient(180deg,var(--verde),var(--verde-escuro));
+  border:2px solid var(--verde-escuro);border-radius:14px;
+  color:#fff;
   text-decoration:none;font-weight:bold;font-size:19px;
   text-align:center;
 }
-.botao:hover,.botao:focus{background:linear-gradient(180deg,#e8bc3c,#c9971c 55%,#a87b12)}
-.botao.secundario{background:linear-gradient(180deg,var(--marfim),var(--papel));color:var(--texto);border-color:var(--dourado);text-shadow:none}
-.botao.secundario:hover,.botao.secundario:focus{background:linear-gradient(180deg,#fdf3d8,#f4e2b4)}
-.citacao{font-style:italic;text-align:center;font-size:21px;color:#4a3808;padding:10px}
-.aviso{background:#fbeec4;border:2px dashed var(--dourado);padding:20px;border-radius:12px}
+.botao:hover,.botao:focus{background:linear-gradient(180deg,#1e7350,var(--verde-escuro))}
+.botao.secundario{background:linear-gradient(180deg,var(--marfim),var(--papel));color:var(--texto);border-color:var(--azul);text-shadow:none}
+.botao.secundario:hover,.botao.secundario:focus{background:linear-gradient(180deg,#f4f9ff,#dcebf9)}
+.citacao{font-style:italic;text-align:center;font-size:21px;color:var(--azul-escuro);padding:10px}
+.aviso{background:#f7f0d8;border:2px dashed var(--vermelho);padding:20px;border-radius:12px}
 ul.grande li{margin:10px 0}
 
 /* Rodapé: a única faixa escura da página. */
 footer{
-  background:var(--faixa);color:#f3e9d2;text-align:center;
-  padding:34px 18px;border-top:5px solid var(--dourado);
+  background:var(--faixa);color:#f2efe4;text-align:center;
+  padding:34px 18px;border-top:7px solid;border-image:linear-gradient(90deg,var(--azul) 0 33%,var(--verde) 33% 66%,var(--vermelho) 66%) 1;
 }
-footer .lema{color:var(--dourado-claro);letter-spacing:2px}
+footer .lema{color:#d8c98a;letter-spacing:2px}
 
 /* Computador: menu em duas colunas, botões continuam grandes;
    a Sala dos filhos ocupa a largura toda, em destaque. */
@@ -180,17 +194,17 @@ footer .lema{color:var(--dourado-claro);letter-spacing:2px}
   font:inherit;font-weight:normal;min-height:56px;padding:12px 14px;
   background:var(--marfim);border:1.5px solid var(--linha);border-radius:12px;color:var(--texto);
 }
-.formulario input:focus,.formulario textarea:focus,.formulario select:focus{outline:3px solid var(--dourado);border-color:var(--dourado)}
+.formulario input:focus,.formulario textarea:focus,.formulario select:focus{outline:3px solid var(--azul);border-color:var(--azul)}
 .formulario label.caixa{flex-direction:row;align-items:center;gap:12px}
 .formulario label.caixa input{width:28px;height:28px;min-height:28px}
 button.botao{font:inherit;cursor:pointer}
 button.botao:disabled{opacity:.6}
 .detalhe-botao{display:block;font-size:15px;color:var(--suave);font-weight:normal}
-.aula .capa{width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--dourado);border-radius:10px;background:var(--papel)}
+.aula .capa{width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--azul);border-radius:10px;background:var(--papel)}
 .capa-reserva{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  background:linear-gradient(180deg,var(--marfim),#f0dcae);
-  outline:5px double var(--dourado);outline-offset:-12px;color:var(--dourado-escuro);
+  background:linear-gradient(180deg,var(--marfim),#e8f1fb);
+  outline:5px double var(--dourado);outline-offset:-12px;color:var(--azul-escuro);
 }
 .capa-reserva span{letter-spacing:4px;font-size:15px}
 .capa-reserva strong{font-size:56px;line-height:1}
@@ -206,8 +220,8 @@ label.caixa input{width:28px;height:28px;flex:none}
 .instalar{max-width:520px;margin:22px auto 4px}
 .instalar .botao{margin-top:0}
 .instalar .passos{
-  margin-top:14px;text-align:left;background:rgba(253,246,224,.08);
-  border:1.5px solid var(--dourado);border-radius:12px;padding:16px 18px;
-  color:#f3e9d2;font-size:17px;
+  margin-top:14px;text-align:left;background:rgba(255,253,246,.08);
+  border:1.5px solid var(--dourado-claro);border-radius:12px;padding:16px 18px;
+  color:#f2efe4;font-size:17px;
 }
 .instalar .passos p{margin:8px 0}

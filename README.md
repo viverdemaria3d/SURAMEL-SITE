@@ -109,3 +109,10 @@ cópia de página (a Sala nunca mostra tela velha).
 ## Rodar localmente
 `npm install` e depois `npm run dev`. Publicação: Vercel, projeto novo,
 ligado ao repositório novo no GitHub (ver roteiro).
+
+## Cores da Casa + logo (21 dez 2026)
+Aprovado por Pai Luiz a partir de imagem de sugestão: fundo azul bem
+clarinho, bordas azul-marinho, azul/verde/vermelho discretos, último
+botão (Sala dos filhos) em degradê das três cores e logo da Casa —
+pomba branca, espadas cruzadas e âncora azul, rabo em leque — no círculo
+superior da abertura e como ícone do celular.

@@ -6,7 +6,7 @@ export const metadata = {
   title: "SURAMEL — Sociedade de Umbanda e Religião Africana Mensageiros da Luz",
   description: "Nação Jeje-Oió, Capão da Canoa/RS. Conhecer, Equilibrar, Evoluir.",
   // Ícone na tela inicial do celular (21 dez 2026): manifest + ícones
-  // dourados em public/icons, gerados da identidade da Casa.
+  // nas cores da Casa em public/icons, gerados da identidade da Casa.
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -23,11 +23,11 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#1d130a",
+  themeColor: "#0a2a5e",
 };
 
 /* Menu em botões grandes, um por linha no celular (regra da Casa, 19 dez
-   2026): ícone em círculo dourado + nome + seta. Coisa nova que entrar
+   2026): ícone em círculo nas cores da Casa + nome + seta. Coisa nova que entrar
    vai para dentro das páginas, nunca aperta estes botões. */
 const menu = [
   { href: "/", icone: "⌂", nome: "Início" },

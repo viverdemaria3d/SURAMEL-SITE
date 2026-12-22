@@ -295,7 +295,15 @@ function Admin() {
         <button className="botao">Guardar evento</button></form></section>
 
     <section className="cartao"><h2>Níveis de conhecimento</h2>
-      <p>Cada filho tem um nível; cada aula/material pede um nível mínimo. Recém-iniciado começa no nível 1 e Pai Luiz sobe conforme o crescimento. Os nomes são da Casa — troque quando quiser.</p>
+      <div style={{ fontSize: "19px", lineHeight: 1.55 }}>
+        <p><strong>Nível maior vê mais.</strong> Cada filho tem um nível; cada aula/material pede um nível mínimo. Filho novo entra no <strong>nível 1</strong> e Pai Luiz sobe conforme o crescimento.</p>
+        <p><strong>Nível 1 — a base:</strong> Árvore Genealógica, Fundamentos (Aulas 01, 03, 07, 08, 10), Orixás e lendas (11, 16), Entre a Matéria e o Sagrado (12), Numerologia (19), O Caminhante e a pasta Umbanda.</p>
+        <p><strong>Nível 2 — tudo do 1, mais:</strong> Cozinha Ritual (02), Estrutura e Funcionamento (06), Hierarquia e Conduta (09), Chacras (13) e Odus e Ifá (17).</p>
+        <p><strong>Nível 3 — tudo do 2, mais:</strong> Assentamentos e Rituais (04, 05), Ancestralidade (14), Axés (15), Axexé/Arasun (18) e Serviços e Outros Axes (20).</p>
+        <p><strong>Nível 4 — tudo, reservado.</strong> Nenhuma aula está no 4 por enquanto; fica para material mais restrito.</p>
+        <p><strong>Liberação individual:</strong> dá para abrir um material específico para um filho sem subir o nível dele — na lista de quem tem cadastro, em cima.</p>
+      </div>
+      <p>Os nomes dos níveis são da Casa — troque quando quiser.</p>
       <form onSubmit={salvarNiveis} className="formulario">
         {niveis.map((n, i) => (
           <label key={n.numero}>Nome do nível {n.numero}

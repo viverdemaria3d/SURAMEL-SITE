@@ -1,7 +1,7 @@
 export const metadata={title:"Contato — SURAMEL"};
 
 const WHATSAPP="https://wa.me/5551998377182?text="+encodeURIComponent(
-  "Olá, Pai Luiz. Meu nome é ____ e gostaria de falar sobre ____."
+  "Olá, meu nome é ____ e gostaria de falar com/sobre ____."
 );
 
 export default function Page(){return(<>

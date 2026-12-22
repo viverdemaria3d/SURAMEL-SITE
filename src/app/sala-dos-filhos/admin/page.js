@@ -8,7 +8,10 @@ function Admin() {
   const [msg, setMsg] = useState("");
   const [perfis, setPerfis] = useState([]);
   const [zoom, setZoom] = useState("");
-  const [aviso, setAviso] = useState({ titulo: "", texto: "", data: "", hora: "" });
+  const [aviso, setAviso] = useState({ titulo: "", texto: "", data: "", hora: "", ativo: true });
+  const [avisos, setAvisos] = useState([]);
+  const [editandoAviso, setEditandoAviso] = useState(null);
+  const [excluindoAviso, setExcluindoAviso] = useState(null);
   const [ultimoAviso, setUltimoAviso] = useState(null);
   const [evento, setEvento] = useState({ titulo: "", data: "", hora: "", local: "", descricao: "" });
   const [materiais, setMateriais] = useState([]);
@@ -35,6 +38,10 @@ function Admin() {
     setNiveis(n || []);
     const { data: l } = await supabase.from("liberacoes").select("*");
     setLiberacoes(l || []);
+    const { data: av } = await supabase.from("avisos").select("*")
+      .order("compromisso_em", { ascending: true, nullsFirst: false })
+      .order("publicado_em", { ascending: false });
+    setAvisos(av || []);
   }
   useEffect(() => { carregar(); }, []);
   const ok = t => { setMsg(t); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -49,14 +56,44 @@ function Admin() {
   async function salvarZoom(e) { e.preventDefault();
     const { error } = await supabase.from("configuracoes").upsert({ chave: "link_zoom", valor: zoom.trim(), updated_at: new Date().toISOString() });
     error ? erro(error) : ok("Link da aula ao vivo guardado."); }
+  const avisoVazio = { titulo: "", texto: "", data: "", hora: "", ativo: true };
   async function publicarAviso(e) { e.preventDefault();
-    const registro = { titulo: aviso.titulo, texto: aviso.texto };
-    if (aviso.data) registro.compromisso_em = new Date(aviso.data + "T" + (aviso.hora || "20:00") + ":00-03:00").toISOString();
-    const { error } = await supabase.from("avisos").insert(registro);
+    const registro = { titulo: aviso.titulo, texto: aviso.texto, ativo: aviso.ativo,
+      compromisso_em: aviso.data ? new Date(aviso.data + "T" + (aviso.hora || "20:00") + ":00-03:00").toISOString() : null };
+    const { error } = editandoAviso
+      ? await supabase.from("avisos").update(registro).eq("id", editandoAviso)
+      : await supabase.from("avisos").insert(registro);
     if (error) return erro(error.message && error.message.includes("compromisso_em")
       ? new Error("falta rodar o SQL avisos-agenda.sql no Supabase para guardar a data") : error);
-    setUltimoAviso({ ...registro }); setAviso({ titulo: "", texto: "", data: "", hora: "" });
-    ok("Aviso publicado na Sala. Se quiser, sinaliza no WhatsApp com o botão abaixo."); }
+    setUltimoAviso({ ...registro }); setAviso(avisoVazio); setEditandoAviso(null);
+    ok(editandoAviso ? "Recado alterado. Se quiser, sinaliza no WhatsApp com o botão abaixo."
+      : "Aviso publicado na Sala. Se quiser, sinaliza no WhatsApp com o botão abaixo.");
+    carregar(); }
+  function editarAviso(a) {
+    let data = "", hora = "";
+    if (a.compromisso_em) {
+      const partes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo",
+        year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+        .formatToParts(new Date(a.compromisso_em));
+      const v = t => partes.find(x => x.type === t)?.value || "";
+      data = v("year") + "-" + v("month") + "-" + v("day");
+      hora = v("hour").padStart(2, "0") + ":" + v("minute");
+    }
+    setAviso({ titulo: a.titulo, texto: a.texto, data, hora, ativo: a.ativo !== false });
+    setEditandoAviso(a.id); setExcluindoAviso(null); setUltimoAviso(null);
+    document.getElementById("form-aviso")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function cancelarEdicaoAviso() { setAviso(avisoVazio); setEditandoAviso(null); }
+  async function excluirAviso(a) {
+    const { error } = await supabase.from("avisos").delete().eq("id", a.id);
+    if (error) return erro(error);
+    setExcluindoAviso(null);
+    if (editandoAviso === a.id) cancelarEdicaoAviso();
+    ok("Recado excluído: " + a.titulo); carregar();
+  }
+  const quandoAviso = a => a.compromisso_em
+    ? new Date(a.compromisso_em).toLocaleString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })
+    : "Sem data (recado da Casa)";
   const textoWhats = a => {
     const quando = a.compromisso_em ? "\n📅 " + new Date(a.compromisso_em).toLocaleString("pt-BR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "";
     return "🕊️ SURAMEL — " + a.titulo + quando + "\n\n" + a.texto + "\n\nDetalhes na Sala dos filhos: suramel-site.vercel.app";
@@ -217,16 +254,35 @@ function Admin() {
         <label>Link da reunião<input value={zoom} onChange={e => setZoom(e.target.value)} placeholder="https://zoom.us/j/…" inputMode="url" /></label>
         <button className="botao">Guardar link</button></form></section>
 
-    <section className="cartao"><h2>Publicar aviso / compromisso</h2>
+    <section className="cartao" id="form-aviso"><h2>{editandoAviso ? "Editar recado / compromisso" : "Publicar aviso / compromisso"}</h2>
       <form onSubmit={publicarAviso} className="formulario">
         <label>Título<input required value={aviso.titulo} onChange={e => setAviso({ ...aviso, titulo: e.target.value })} /></label>
         <label>Texto<textarea required rows={4} value={aviso.texto} onChange={e => setAviso({ ...aviso, texto: e.target.value })} /></label>
         <label>Data do compromisso (se tiver)<input type="date" value={aviso.data} onChange={e => setAviso({ ...aviso, data: e.target.value })} /></label>
         <label>Hora do compromisso<input type="time" value={aviso.hora} onChange={e => setAviso({ ...aviso, hora: e.target.value })} /></label>
-        <button className="botao">Publicar aviso</button></form>
+        <label className="caixa"><input type="checkbox" checked={aviso.ativo} onChange={e => setAviso({ ...aviso, ativo: e.target.checked })} /> Mostrar na Sala dos filhos (desmarcado: fica escondido)</label>
+        <button className="botao">{editandoAviso ? "Guardar alteração" : "Publicar aviso"}</button>
+        {editandoAviso && <button type="button" className="botao secundario" onClick={cancelarEdicaoAviso}>Cancelar edição</button>}
+      </form>
       {ultimoAviso && <p style={{ marginTop: "1rem" }}>
         <a className="botao" href={"https://wa.me/?text=" + encodeURIComponent(textoWhats(ultimoAviso))} target="_blank" rel="noreferrer">📲 Sinalizar no WhatsApp</a>
         <small style={{ display: "block", marginTop: "0.5rem" }}>Abre o WhatsApp com o recado pronto: escolhe o grupo ou a lista da SURAMEL e envia.</small></p>}
+      <h3>Recados e compromissos já publicados ({avisos.length})</h3>
+      {avisos.length === 0 ? <p>Nenhum recado publicado ainda.</p> : avisos.map(a => (
+        <div className="cartao" key={a.id}>
+          <strong>{a.titulo}</strong>
+          <p>📅 {quandoAviso(a)}{a.ativo === false ? " — escondido da Sala" : ""}</p>
+          <p>{a.texto}</p>
+          <div className="formulario">
+            <button className="botao" onClick={() => editarAviso(a)}>✏️ Editar este recado</button>
+            <a className="botao secundario" href={"https://wa.me/?text=" + encodeURIComponent(textoWhats(a))} target="_blank" rel="noreferrer">📲 Sinalizar no WhatsApp</a>
+            {excluindoAviso === a.id ? <>
+              <p><strong>Excluir de vez “{a.titulo}”? Não tem volta.</strong></p>
+              <button className="botao" onClick={() => excluirAviso(a)}>Sim, excluir</button>
+              <button className="botao secundario" onClick={() => setExcluindoAviso(null)}>Não, manter</button>
+            </> : <button className="botao secundario" onClick={() => setExcluindoAviso(a.id)}>Excluir este recado</button>}
+          </div>
+        </div>))}
     </section>
 
     <section className="cartao"><h2>Novo evento no calendário</h2>

@@ -8,7 +8,8 @@ function Admin() {
   const [msg, setMsg] = useState("");
   const [perfis, setPerfis] = useState([]);
   const [zoom, setZoom] = useState("");
-  const [aviso, setAviso] = useState({ titulo: "", texto: "" });
+  const [aviso, setAviso] = useState({ titulo: "", texto: "", data: "", hora: "" });
+  const [ultimoAviso, setUltimoAviso] = useState(null);
   const [evento, setEvento] = useState({ titulo: "", data: "", hora: "", local: "", descricao: "" });
   const [materiais, setMateriais] = useState([]);
   const [material, setMaterial] = useState({ id: "", titulo: "", descricao: "", publicada: true, nivel_minimo: 1 });
@@ -49,8 +50,17 @@ function Admin() {
     const { error } = await supabase.from("configuracoes").upsert({ chave: "link_zoom", valor: zoom.trim(), updated_at: new Date().toISOString() });
     error ? erro(error) : ok("Link da aula ao vivo guardado."); }
   async function publicarAviso(e) { e.preventDefault();
-    const { error } = await supabase.from("avisos").insert(aviso);
-    if (error) return erro(error); setAviso({ titulo: "", texto: "" }); ok("Aviso publicado na Sala."); }
+    const registro = { titulo: aviso.titulo, texto: aviso.texto };
+    if (aviso.data) registro.compromisso_em = new Date(aviso.data + "T" + (aviso.hora || "20:00") + ":00-03:00").toISOString();
+    const { error } = await supabase.from("avisos").insert(registro);
+    if (error) return erro(error.message && error.message.includes("compromisso_em")
+      ? new Error("falta rodar o SQL avisos-agenda.sql no Supabase para guardar a data") : error);
+    setUltimoAviso({ ...registro }); setAviso({ titulo: "", texto: "", data: "", hora: "" });
+    ok("Aviso publicado na Sala. Se quiser, sinaliza no WhatsApp com o botão abaixo."); }
+  const textoWhats = a => {
+    const quando = a.compromisso_em ? "\n📅 " + new Date(a.compromisso_em).toLocaleString("pt-BR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "";
+    return "🕊️ SURAMEL — " + a.titulo + quando + "\n\n" + a.texto + "\n\nDetalhes na Sala dos filhos: suramel-site.vercel.app";
+  };
   async function salvarEvento(e) { e.preventDefault();
     const { error } = await supabase.from("eventos").insert(evento);
     if (error) return erro(error); setEvento({ titulo: "", data: "", hora: "", local: "", descricao: "" }); ok("Evento guardado no calendário."); }
@@ -207,11 +217,17 @@ function Admin() {
         <label>Link da reunião<input value={zoom} onChange={e => setZoom(e.target.value)} placeholder="https://zoom.us/j/…" inputMode="url" /></label>
         <button className="botao">Guardar link</button></form></section>
 
-    <section className="cartao"><h2>Publicar aviso</h2>
+    <section className="cartao"><h2>Publicar aviso / compromisso</h2>
       <form onSubmit={publicarAviso} className="formulario">
         <label>Título<input required value={aviso.titulo} onChange={e => setAviso({ ...aviso, titulo: e.target.value })} /></label>
         <label>Texto<textarea required rows={4} value={aviso.texto} onChange={e => setAviso({ ...aviso, texto: e.target.value })} /></label>
-        <button className="botao">Publicar aviso</button></form></section>
+        <label>Data do compromisso (se tiver)<input type="date" value={aviso.data} onChange={e => setAviso({ ...aviso, data: e.target.value })} /></label>
+        <label>Hora do compromisso<input type="time" value={aviso.hora} onChange={e => setAviso({ ...aviso, hora: e.target.value })} /></label>
+        <button className="botao">Publicar aviso</button></form>
+      {ultimoAviso && <p style={{ marginTop: "1rem" }}>
+        <a className="botao" href={"https://wa.me/?text=" + encodeURIComponent(textoWhats(ultimoAviso))} target="_blank" rel="noreferrer">📲 Sinalizar no WhatsApp</a>
+        <small style={{ display: "block", marginTop: "0.5rem" }}>Abre o WhatsApp com o recado pronto: escolhe o grupo ou a lista da SURAMEL e envia.</small></p>}
+    </section>
 
     <section className="cartao"><h2>Novo evento no calendário</h2>
       <form onSubmit={salvarEvento} className="formulario">

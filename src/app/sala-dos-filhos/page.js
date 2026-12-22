@@ -8,7 +8,7 @@ const botoes = [
   { href: "/sala-dos-filhos/ao-vivo", icone: "▶", nome: "Aula ao vivo e gravações", detalhe: "Segundas, 19h30, no Zoom" },
   { href: "/sala-dos-filhos/calendario", icone: "☀", nome: "Calendário da Casa", detalhe: "Aulas, festas, limpezas e obrigações" },
   { href: "/sala-dos-filhos/pergunta-do-dia", icone: "✒", nome: "Pergunta do dia", detalhe: "O Caminhante — uma pergunta para hoje" },
-  { href: "/sala-dos-filhos/avisos", icone: "✉", nome: "Avisos", detalhe: "Recados da Casa para os filhos" },
+  { href: "/sala-dos-filhos/avisos", icone: "✉", nome: "Avisos e agenda", detalhe: "Próximos compromissos e recados da Casa" },
 ];
 
 export default function Page() {

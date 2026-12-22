@@ -18,6 +18,8 @@ function Admin() {
   const [filhoSel, setFilhoSel] = useState("");
   const [gravacao, setGravacao] = useState({ titulo: "", data: "", link: "", descricao: "" });
   const [pergunta, setPergunta] = useState({ numero: 1, ciclo: "", texto: "", reflexao: "", encerramento: "" });
+  const [lote, setLote] = useState([]);
+  const [subindoLote, setSubindoLote] = useState(false);
 
   async function carregar() {
     const { data: p } = await supabase.from("perfis").select("*").order("created_at");
@@ -52,7 +54,59 @@ function Admin() {
   async function salvarEvento(e) { e.preventDefault();
     const { error } = await supabase.from("eventos").insert(evento);
     if (error) return erro(error); setEvento({ titulo: "", data: "", hora: "", local: "", descricao: "" }); ok("Evento guardado no calendário."); }
-  const rotuloMaterial = m => m.tipo === "aula" ? "Aula " + String(m.numero).padStart(2, "0") + " — " + m.titulo : m.titulo;
+  const rotuloMaterial = m => m.tipo === "aula" ? "Aula " + String(m.numero).padStart(2, "0") + ((m.parte || 1) > 1 ? " Parte " + m.parte : "") + " — " + m.titulo : m.titulo;
+  // Níveis decididos por Pai Luiz em 21 dez 2026 (subida em lote).
+  const NIVEIS_LOTE = { "arvore-1-1":1, "aula-1-1":1, "aula-2-1":2, "aula-3-1":1, "aula-4-1":3, "aula-5-1":3, "aula-6-1":2, "aula-7-1":1, "aula-8-1":1, "aula-9-1":2, "aula-10-1":1, "aula-11-1":1, "aula-12-1":1, "aula-13-1":2, "aula-13-2":2, "aula-14-1":3, "aula-14-2":3, "aula-15-1":3, "aula-17-1":2, "aula-18-1":3, "aula-19-1":1, "livro-1-1":1 };
+  function identificarArquivo(nome) {
+    const n = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    let m = n.match(/Aula[-_ ](\d{1,2})\b.*?Parte[-_ ](\d)/i);
+    if (m) return { tipo: "aula", numero: Number(m[1]), parte: Number(m[2]) };
+    m = n.match(/Aula[-_ ](\d{1,2})\b/i);
+    if (m) return { tipo: "aula", numero: Number(m[1]), parte: 1 };
+    if (/Arvore/i.test(n)) return { tipo: "arvore", numero: 1, parte: 1 };
+    if (/Caminhante/i.test(n)) return { tipo: "livro", numero: 1, parte: 1 };
+    return null;
+  }
+  function prepararLote(arquivos) {
+    const lista = Array.from(arquivos || []);
+    const pdfs = lista.filter(f => /\.pdf$/i.test(f.name));
+    const capas = lista.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name));
+    const vistos = new Set();
+    const itens = pdfs.map(arquivo => {
+      const id = identificarArquivo(arquivo.name);
+      const chave = id ? id.tipo + "-" + id.numero + "-" + id.parte : "";
+      const material = id ? materiais.find(m => m.tipo === id.tipo && m.numero === id.numero && (m.parte || 1) === id.parte) : null;
+      const capa = capas.find(c => { const ci = identificarArquivo(c.name); return ci && id && ci.tipo === id.tipo && ci.numero === id.numero && ci.parte === id.parte; }) || null;
+      const duplicado = chave && vistos.has(chave); if (chave) vistos.add(chave);
+      return { arquivo, capa, material, nivel: NIVEIS_LOTE[chave] || material?.nivel_minimo || 1,
+        publicar: true, estado: !id ? "não reconhecido pelo nome" : !material ? "material não achado (rode o SQL do lote)" : duplicado ? "duplicado na seleção" : "pronto para conferir" };
+    });
+    setLote(itens);
+    setMsg(itens.length ? itens.length + " PDF(s) selecionados. Confira a lista abaixo antes de subir — nada foi publicado ainda." : "Nenhum PDF selecionado.");
+  }
+  async function subirLote() {
+    const prontos = lote.filter(i => i.material && i.estado === "pronto para conferir");
+    if (!prontos.length) return setMsg("Nada pronto para subir: confira os avisos da lista.");
+    setSubindoLote(true);
+    let feitos = 0;
+    for (const item of prontos) {
+      setLote(atual => atual.map(x => x === item ? { ...x, estado: "subindo…" } : x));
+      try {
+        const dados = { nivel_minimo: Number(item.nivel), publicada: item.publicar, updated_at: new Date().toISOString() };
+        dados.arquivo_path = await subir("aulas", item.arquivo, "material-" + item.material.id);
+        dados.arquivo_nome = item.arquivo.name;
+        if (item.capa) dados.capa_path = await subir("capas", item.capa, "material-" + item.material.id);
+        const { error } = await supabase.from("materiais").update(dados).eq("id", item.material.id);
+        if (error) throw error;
+        feitos++;
+        setLote(atual => atual.map(x => x === item ? { ...x, estado: "✓ guardado" + (item.publicar ? " e publicado no nível " + item.nivel : " (escondido)") } : x));
+      } catch (err) {
+        setLote(atual => atual.map(x => x === item ? { ...x, estado: "não deu: " + (err.message || err) } : x));
+      }
+    }
+    setSubindoLote(false);
+    ok(feitos + " de " + prontos.length + " materiais guardados no lote."); carregar();
+  }
   function escolherMaterial(id) {
     const m = materiais.find(x => x.id === id);
     if (m) setMaterial({ id: m.id, titulo: m.titulo, descricao: m.descricao || "", publicada: m.publicada, nivel_minimo: m.nivel_minimo });
@@ -177,8 +231,32 @@ function Admin() {
         Mostrar cadeado nos materiais que o filho ainda não pode abrir (desligado: ele nem vê)</label>
     </section>
 
+    <section className="cartao"><h2>Subir aulas em lote (PDFs corrigidos + capas)</h2>
+      <p>Selecione de uma vez os PDFs corrigidos e as capas (imagem da primeira página, nome Capa-Aula-01.jpg etc.). O sistema casa cada arquivo pelo número da aula e pela parte, mostra a conferência com o nível decidido e só publica quando tocar no botão de subir. Aulas 13 e 14 têm Parte 1 e Parte 2.</p>
+      <div className="formulario">
+        <label>PDFs e capas do lote<input type="file" multiple accept=".pdf,image/*" onChange={e => prepararLote(e.target.files)} /></label>
+      </div>
+      {lote.length > 0 && <>
+        <h3>Conferência antes de publicar ({lote.length})</h3>
+        {lote.map((item, i) => (
+          <div className="cartao" key={i}>
+            <strong>{item.material ? rotuloMaterial(item.material) : item.arquivo.name}</strong>
+            <p>Arquivo: {item.arquivo.name} ({(item.arquivo.size / 1048576).toFixed(1)} MB){item.capa ? " · capa: " + item.capa.name : " · sem capa selecionada"}</p>
+            <p>Estado: {item.estado}</p>
+            {item.material && item.estado === "pronto para conferir" && <div className="formulario">
+              <label>Nível mínimo<select value={item.nivel} onChange={e => setLote(lote.map((x, j) => j === i ? { ...x, nivel: e.target.value } : x))}>
+                {niveis.map(n => <option key={n.numero} value={n.numero}>{n.numero} — {n.nome}</option>)}
+              </select></label>
+              <label className="caixa"><input type="checkbox" checked={item.publicar} onChange={e => setLote(lote.map((x, j) => j === i ? { ...x, publicar: e.target.checked } : x))} /> Publicar na Sala (para quem tem o nível)</label>
+              <button className="botao secundario" onClick={() => setLote(lote.filter((x, j) => j !== i))}>Tirar da lista</button>
+            </div>}
+          </div>))}
+        <button className="botao" disabled={subindoLote} onClick={subirLote}>{subindoLote ? "Subindo…" : "Subir lote conferido"}</button>
+      </>}
+    </section>
+
     <section className="cartao"><h2>Aula / material da Casa (capa, arquivo e nível)</h2>
-      <p>As 21 aulas, O Caminhante e a Árvore de Antepassados. Aulas 19 e 21 nascem escondidas e no nível mais alto, por serem material interno.</p>
+      <p>Aulas uma a uma, se precisar corrigir alguma depois do lote. Aulas 16, 20 e 21 ficam escondidas até serem revisadas.</p>
       <form onSubmit={salvarMaterial} className="formulario">
         <label>Material<select value={material.id} onChange={e => escolherMaterial(e.target.value)}>
           {materiais.map(m => <option key={m.id} value={m.id}>{rotuloMaterial(m)}{m.arquivo_path ? " ✓ arquivo" : ""}{m.publicada ? "" : " (escondido)"}</option>)}

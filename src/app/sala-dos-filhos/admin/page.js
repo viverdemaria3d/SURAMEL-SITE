@@ -56,7 +56,7 @@ function Admin() {
     if (error) return erro(error); setEvento({ titulo: "", data: "", hora: "", local: "", descricao: "" }); ok("Evento guardado no calendário."); }
   const rotuloMaterial = m => m.tipo === "aula" ? "Aula " + String(m.numero).padStart(2, "0") + ((m.parte || 1) > 1 ? " Parte " + m.parte : "") + " — " + m.titulo : m.titulo;
   // Níveis decididos por Pai Luiz em 21 dez 2026 (subida em lote).
-  const NIVEIS_LOTE = { "arvore-1-1":1, "aula-1-1":1, "aula-2-1":2, "aula-3-1":1, "aula-4-1":3, "aula-5-1":3, "aula-6-1":2, "aula-7-1":1, "aula-8-1":1, "aula-9-1":2, "aula-10-1":1, "aula-11-1":1, "aula-12-1":1, "aula-13-1":2, "aula-13-2":2, "aula-14-1":3, "aula-14-2":3, "aula-15-1":3, "aula-17-1":2, "aula-18-1":3, "aula-19-1":1, "livro-1-1":1 };
+  const NIVEIS_LOTE = { "arvore-1-1":1, "aula-1-1":1, "aula-2-1":2, "aula-3-1":1, "aula-4-1":3, "aula-5-1":3, "aula-6-1":2, "aula-7-1":1, "aula-8-1":1, "aula-9-1":2, "aula-10-1":1, "aula-11-1":1, "aula-12-1":1, "aula-13-1":2, "aula-13-2":2, "aula-14-1":3, "aula-14-2":3, "aula-15-1":3, "aula-16-1":1, "aula-17-1":2, "aula-18-1":3, "aula-19-1":1, "aula-20-1":3, "livro-1-1":1 };
   function identificarArquivo(nome) {
     const n = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     let m = n.match(/Aula[-_ ](\d{1,2})\b.*?Parte[-_ ](\d)/i);

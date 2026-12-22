@@ -9,11 +9,25 @@ import { supabase } from "../../../lib/supabase";
    nível dele ou por liberação individual de Pai Luiz; por padrão, o que
    ele ainda não pode ver nem aparece. Se a administração ligar "mostrar
    bloqueados", aparece com cadeado — mas o arquivo segue bloqueado. */
-const GRUPOS = [
-  { tipo: "aula", titulo: "Aulas da Casa", rotulo: m => "Aula " + String(m.numero).padStart(2, "0") + " — " + m.titulo, reserva: m => String(m.numero).padStart(2, "0") },
-  { tipo: "livro", titulo: "O Caminhante", rotulo: m => m.titulo, reserva: () => "✒" },
-  { tipo: "arvore", titulo: "Árvore de Antepassados", rotulo: m => m.titulo, reserva: () => "❦" },
+/* Assuntos decididos por Pai Luiz em 22 dez 2026. Níveis inalterados. */
+const ASSUNTOS = [
+  { titulo: "Fundamentos", aulas: [1,3,7,8], arvore: true },
+  { titulo: "Casa e conduta", aulas: [6,9,10] },
+  { titulo: "Orixás e lendas", aulas: [11,16] },
+  { titulo: "Prática ritual", aulas: [2,4,5,15,18,20] },
+  { titulo: "Consciência e destino", aulas: [12,13,17,19], livro: true },
+  { titulo: "Ancestralidade", aulas: [14] },
+  { titulo: "Umbanda", tipo: "umbanda", sempre: true, vazio: "Materiais de Umbanda em preparação." },
+  { titulo: "Quimbanda", tipo: "quimbanda", sempre: true, vazio: "Materiais de Quimbanda em preparação." },
 ];
+const rotulo = m => m.tipo === "aula"
+  ? "Aula " + String(m.numero).padStart(2, "0") + ((m.parte || 1) > 1 ? " Parte " + m.parte : "") + " — " + m.titulo
+  : m.titulo;
+const reserva = m => m.tipo === "aula" ? String(m.numero).padStart(2, "0")
+  : m.tipo === "livro" ? "✒" : m.tipo === "arvore" ? "❦" : "SURAMEL";
+const pertence = (m, a) => a.tipo ? m.tipo === a.tipo
+  : (m.tipo === "aula" && a.aulas.includes(m.numero))
+    || (a.arvore && m.tipo === "arvore") || (a.livro && m.tipo === "livro");
 
 function Materiais({ perfil }) {
   const [materiais, setMateriais] = useState(null);
@@ -42,18 +56,19 @@ function Materiais({ perfil }) {
   if (!materiais) return <p>Carregando as aulas e materiais…</p>;
   return (<>
     <p>As aulas e materiais liberados para o seu caminho, cada um com a sua capa, para abrir e baixar (PDF, PPS ou Word). Conforme o crescimento, Pai Luiz libera os próximos.</p>
-    {GRUPOS.map(g => {
-      const itens = materiais.filter(m => m.tipo === g.tipo);
-      if (!itens.length) return null;
-      return (<div key={g.tipo}>
+    {ASSUNTOS.map(g => {
+      const itens = materiais.filter(m => pertence(m, g));
+      if (!itens.length && !g.sempre) return null;
+      return (<div key={g.titulo}>
         <h2>{g.titulo}</h2>
+        {!itens.length && <p className="aviso">{g.vazio}</p>}
         <div className="grade">
           {itens.map(m => (
             <section className="cartao aula" key={m.id}>
               {capas[m.id]
                 ? <img className="capa" src={capas[m.id]} alt={"Capa de " + m.titulo} />
-                : <div className="capa capa-reserva" aria-hidden="true"><span>SURAMEL</span><strong>{g.reserva(m)}</strong><small>Nossa Ancestralidade</small></div>}
-              <h3>{g.rotulo(m)}</h3>
+                : <div className="capa capa-reserva" aria-hidden="true"><span>SURAMEL</span><strong>{reserva(m)}</strong><small>Nossa Ancestralidade</small></div>}
+              <h3>{rotulo(m)}</h3>
               {m.descricao && <p>{m.descricao}</p>}
               {!pode(m)
                 ? <p className="aviso">🔒 Liberado conforme o seu caminho na Casa.</p>

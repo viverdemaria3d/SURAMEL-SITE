@@ -65,6 +65,8 @@ function Admin() {
     if (m) return { tipo: "aula", numero: Number(m[1]), parte: 1 };
     if (/Arvore/i.test(n)) return { tipo: "arvore", numero: 1, parte: 1 };
     if (/Caminhante/i.test(n)) return { tipo: "livro", numero: 1, parte: 1 };
+    if (/Congresso.*Umbanda/i.test(n)) return { tipo: "umbanda", numero: 1, parte: 1 };
+    if (/Hermes/i.test(n)) return { tipo: "umbanda", numero: 2, parte: 1 };
     return null;
   }
   function prepararLote(arquivos) {

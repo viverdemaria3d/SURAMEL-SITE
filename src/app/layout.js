@@ -58,7 +58,7 @@ export default function RootLayout({ children }) {
               ))}
               <Link className="sala" href="/sala-dos-filhos">
                 <span className="icone" aria-hidden="true">👥</span>
-                Sala dos filhos
+                ENTRAR
                 <span className="seta" aria-hidden="true">›</span>
               </Link>
             </nav>

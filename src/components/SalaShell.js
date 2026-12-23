@@ -16,6 +16,22 @@ import { supabase, supabaseConfigurado } from "../lib/supabase";
 const WHATSAPP_CASA = "https://wa.me/5551998377182?text=" +
   encodeURIComponent("Olá, sou filho(a) da SURAMEL e esqueci minha senha da Sala dos filhos. Podem me ajudar?");
 
+/* Aviso de cadastro novo (decisão de Pai Luiz, 23 dez 2026): botão
+   gratuito que abre o WhatsApp da Casa com o texto pronto, para Pai
+   Luiz saber do pedido sem ficar olhando a Administração. */
+function linkAvisoCadastro(nome) {
+  const quem = (nome || "").trim();
+  return "https://wa.me/5551998377182?text=" + encodeURIComponent(
+    "Olá, sou " + (quem || "filho(a) da SURAMEL") +
+    ", acabei de me cadastrar na Sala dos filhos da SURAMEL e aguardo liberação.");
+}
+function BotaoAvisarCasa({ nome }) {
+  return (<>
+    <p><strong>Toque no botão abaixo para avisar a Casa pelo WhatsApp</strong> — assim Pai Luiz sabe do teu cadastro sem ficar olhando, e libera mais rápido.</p>
+    <a className="botao" href={linkAvisoCadastro(nome)} target="_blank" rel="noreferrer">📲 Avisar a Casa pelo WhatsApp</a>
+  </>);
+}
+
 export function normalizarWhats(texto) {
   let digitos = String(texto || "").replace(/\D/g, "");
   if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55")) digitos = digitos.slice(2);
@@ -82,6 +98,7 @@ function Entrar() {
   const [nome, setNome] = useState(""); const [whatsapp, setWhatsapp] = useState("");
   const [identificador, setIdentificador] = useState(""); const [senha, setSenha] = useState("");
   const [msg, setMsg] = useState(""); const [ocupado, setOcupado] = useState(false);
+  const [cadastrou, setCadastrou] = useState(false);
   async function enviar(e) {
     e.preventDefault(); setOcupado(true); setMsg("");
     try {
@@ -98,6 +115,7 @@ function Entrar() {
           setMsg("Este WhatsApp já tem cadastro. Toca em “Já tenho cadastro — entrar” e entra com tua senha. Se não lembrares a senha, fala com a Casa pelo WhatsApp.");
           return;
         }
+        setCadastrou(true);
         setMsg("Cadastro feito. Aguarde a aprovação de Pai Luiz. Depois é só entrar aqui com teu WhatsApp e tua senha — não precisa de e-mail.");
       } else {
         const texto = identificador.trim();
@@ -132,11 +150,12 @@ function Entrar() {
         {msg && <p className="aviso" role="status">{msg}</p>}
         <button className="botao" disabled={ocupado}>{ocupado ? "Aguarde…" : modo === "cadastrar" ? "Enviar pedido de entrada" : "Entrar"}</button>
       </form>
+      {cadastrou && <BotaoAvisarCasa nome={nome} />}
       {modo === "entrar" && (
         <p><strong>Esqueci minha senha:</strong> como a entrada é pelo WhatsApp, não chega e-mail de recuperação.{" "}
           <a href={WHATSAPP_CASA} target="_blank" rel="noreferrer">Fala com a Casa pelo WhatsApp</a> que a gente resolve.</p>
       )}
-      <button className="botao secundario" onClick={() => { setModo(modo === "cadastrar" ? "entrar" : "cadastrar"); setMsg(""); }}>
+      <button className="botao secundario" onClick={() => { setModo(modo === "cadastrar" ? "entrar" : "cadastrar"); setMsg(""); setCadastrou(false); }}>
         {modo === "cadastrar" ? "Já tenho cadastro — entrar" : "Ainda não tenho cadastro — pedir entrada"}
       </button>
     </div>
@@ -158,6 +177,7 @@ export default function SalaShell({ titulo, admin = false, children }) {
     {estado.fase === "logado" && estado.perfil.status === "pendente" && (
       <div className="aviso"><h2>Aguardando aprovação</h2>
       <p>Olá, {estado.perfil.nome || "filho(a)"}. Seu pedido de entrada foi recebido e aguarda a aprovação de Pai Luiz. Assim que for aprovado, esta tela abre a Sala.</p>
+      <BotaoAvisarCasa nome={estado.perfil.nome} />
       <button className="botao secundario" onClick={sair}>Sair</button></div>)}
     {estado.fase === "logado" && estado.perfil.status === "bloqueado" && (
       <div className="aviso"><h2>Acesso não liberado</h2><p>Este cadastro não está liberado para a Sala. Fale com a Casa.</p>

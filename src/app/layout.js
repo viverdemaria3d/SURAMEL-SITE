@@ -1,6 +1,7 @@
 import "./globals.css";
 import Link from "next/link";
 import InstalarIcone from "@/components/InstalarIcone";
+import BotaoAdmin from "@/components/BotaoAdmin";
 
 export const metadata = {
   title: "SURAMEL — Sociedade de Umbanda e Religião Africana Mensageiros da Luz",
@@ -61,6 +62,7 @@ export default function RootLayout({ children }) {
                 ENTRAR
                 <span className="seta" aria-hidden="true">›</span>
               </Link>
+              <BotaoAdmin />
             </nav>
           </div>
         </header>

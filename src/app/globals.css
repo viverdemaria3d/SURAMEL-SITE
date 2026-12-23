@@ -76,6 +76,17 @@ nav a.sala{
 nav a.sala .icone{border-color:rgba(255,255,255,.8);color:#fff;background:var(--vermelho)}
 nav a.sala .seta{color:#fff}
 nav a.sala:hover,nav a.sala:focus{background:linear-gradient(90deg,var(--azul),var(--verde) 52%,var(--vermelho))}
+/* Administração: só para perfil admin logado, ao lado de ENTRAR
+   (pedido de Pai Luiz, 23 dez 2026). Azul-marinho sólido, texto branco
+   em negrito, mesmo tamanho dos outros botões. */
+nav a.admin{
+  background:linear-gradient(180deg,var(--azul),var(--marinho));
+  border-color:var(--marinho);
+  color:#fff;font-weight:bold;
+}
+nav a.admin .icone{border-color:rgba(255,255,255,.8);color:#fff;background:var(--verde-escuro)}
+nav a.admin .seta{color:#fff}
+nav a.admin:hover,nav a.admin:focus{background:linear-gradient(180deg,#1d5a94,var(--azul-escuro))}
 /* Cores da Casa nos ícones do menu, em rodízio discreto. */
 nav a:nth-child(3n+2) .icone{background:var(--verde)}
 nav a:nth-child(3n) .icone{background:var(--vermelho)}
@@ -179,6 +190,9 @@ footer .lema{color:#d8c98a;letter-spacing:2px}
   .marca strong{font-size:42px}
   nav{display:grid;grid-template-columns:1fr 1fr}
   nav a.sala{grid-column:1/-1}
+  /* Com Administração visível (admin logado), ENTRAR e Administração
+     ficam lado a lado, metade para cada um. */
+  nav:has(a.admin) a.sala{grid-column:auto}
   .grade{grid-template-columns:1fr 1fr}
   .hero{padding:60px 72px 50px}
   .hero .buzio{width:36px;height:58px}

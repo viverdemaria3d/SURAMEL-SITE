@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import SalaShell from "../../../components/SalaShell";
+import SalaShell, { ehEmailInterno } from "../../../components/SalaShell";
 import { supabase } from "../../../lib/supabase";
 
 function Admin() {
@@ -220,7 +220,7 @@ function Admin() {
     <section className="cartao"><h2>Pedidos de entrada ({pendentes.length})</h2>
       {pendentes.length === 0 ? <p>Nenhum pedido aguardando.</p> : pendentes.map(p => (
         <div className="cartao" key={p.id}><strong>{p.nome || "(sem nome)"}</strong>
-          <p>{p.email}{p.whatsapp ? " — WhatsApp " + p.whatsapp : ""}</p>
+          <p>{p.whatsapp ? "WhatsApp " + p.whatsapp : ""}{p.email && !ehEmailInterno(p.email) ? (p.whatsapp ? " — " : "") + p.email : ""}</p>
           <button className="botao" onClick={() => decidir(p, "aprovado")}>✓ Aprovar</button>
           <button className="botao secundario" onClick={() => decidir(p, "bloqueado")}>Recusar</button></div>))}
       {demais.length > 0 && <><h3>Quem já tem cadastro</h3>

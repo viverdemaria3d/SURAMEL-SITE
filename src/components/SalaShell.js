@@ -6,7 +6,41 @@ import { supabase, supabaseConfigurado } from "../lib/supabase";
 /* Porteiro da Sala dos filhos: sem login -> entrar/cadastrar;
    pendente -> aviso aguardando aprovação; bloqueado -> aviso;
    aprovado/admin -> conteúdo. A segurança de verdade está nas regras
-   do banco (RLS); aqui é só a tela. */
+   do banco (RLS); aqui é só a tela.
+
+   Entrada por WhatsApp + senha (decisão de Pai Luiz, 23 dez 2026):
+   filho novo não precisa de e-mail. Por baixo, o número normalizado
+   vira um e-mail interno que não recebe mensagem de verdade
+   (wa<numero>@suramel-site.vercel.app), só para o banco guardar a
+   conta. Quem já tinha cadastro com e-mail continua entrando com ele. */
+const WHATSAPP_CASA = "https://wa.me/5551998377182?text=" +
+  encodeURIComponent("Olá, sou filho(a) da SURAMEL e esqueci minha senha da Sala dos filhos. Podem me ajudar?");
+
+export function normalizarWhats(texto) {
+  let digitos = String(texto || "").replace(/\D/g, "");
+  if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55")) digitos = digitos.slice(2);
+  return digitos;
+}
+function whatsValido(digitos) { return digitos.length === 10 || digitos.length === 11; }
+function emailDoWhats(digitos) { return "wa" + digitos + "@suramel-site.vercel.app"; }
+export function ehEmailInterno(email) { return /^wa\d{10,11}@suramel-site\.vercel\.app$/.test(email || ""); }
+
+function traduzirErro(err, modo) {
+  const m = (err && err.message) || String(err || "");
+  if (/already registered|already exists/i.test(m))
+    return "Este WhatsApp já tem cadastro. Toca em “Já tenho cadastro — entrar” e entra com tua senha. Se não lembrares a senha, fala com a Casa pelo WhatsApp.";
+  if (/invalid login credentials/i.test(m))
+    return modo === "cadastrar"
+      ? "Não consegui fazer o cadastro. Confere o WhatsApp e a senha e tenta de novo."
+      : "WhatsApp (ou e-mail) e senha não conferem. Confere se o número está com DDD e se a senha é a mesma do cadastro.";
+  if (/password/i.test(m) && /(least|short|6)/i.test(m))
+    return "A senha está curta demais. Usa pelo menos 6 letras ou números.";
+  if (/rate limit|too many/i.test(m))
+    return "Muitas tentativas seguidas. Espera um pouquinho e tenta de novo.";
+  if (/invalid.*email|email.*invalid/i.test(m))
+    return "Confere o número do WhatsApp, com DDD, e tenta de novo.";
+  return "Não deu certo agora. Tenta de novo; se continuar, manda uma foto desta tela para Pai Luiz.";
+}
 export function useSessao() {
   const [estado, setEstado] = useState({ fase: "carregando" });
   useEffect(() => {
@@ -20,7 +54,10 @@ export function useSessao() {
       if (error) { if (vivo) setEstado({ fase: "erro", msg: error.message }); return; }
       if (!perfil) {
         const meta = session.user.user_metadata || {};
-        const novo = { id: session.user.id, nome: meta.nome || "", whatsapp: meta.whatsapp || "", email: session.user.email, status: "pendente", perfil: "filho", nivel: 1 };
+        const interno = ehEmailInterno(session.user.email);
+        const novo = { id: session.user.id, nome: meta.nome || "",
+          whatsapp: meta.whatsapp || (interno ? session.user.email.slice(2).split("@")[0] : ""),
+          email: interno ? "" : session.user.email, status: "pendente", perfil: "filho", nivel: 1 };
         const ins = await supabase.from("perfis").insert(novo).select().single();
         perfil = ins.data;
         if (!perfil) {
@@ -43,37 +80,63 @@ export async function sair() { await supabase.auth.signOut(); window.location.hr
 function Entrar() {
   const [modo, setModo] = useState("entrar");
   const [nome, setNome] = useState(""); const [whatsapp, setWhatsapp] = useState("");
-  const [email, setEmail] = useState(""); const [senha, setSenha] = useState("");
+  const [identificador, setIdentificador] = useState(""); const [senha, setSenha] = useState("");
   const [msg, setMsg] = useState(""); const [ocupado, setOcupado] = useState(false);
   async function enviar(e) {
     e.preventDefault(); setOcupado(true); setMsg("");
     try {
+      if (senha.length < 6) { setMsg("A senha está curta demais. Usa pelo menos 6 letras ou números."); return; }
       if (modo === "cadastrar") {
-        const { error } = await supabase.auth.signUp({ email, password: senha, options: { data: { nome, whatsapp }, emailRedirectTo: window.location.origin + "/sala-dos-filhos" } });
+        const digitos = normalizarWhats(whatsapp);
+        if (!whatsValido(digitos)) { setMsg("Confere o WhatsApp: precisa ter DDD + número, por exemplo (51) 99999-9999."); return; }
+        const { data, error } = await supabase.auth.signUp({
+          email: emailDoWhats(digitos), password: senha,
+          options: { data: { nome: nome.trim(), whatsapp: digitos } },
+        });
         if (error) throw error;
-        setMsg("Cadastro feito. Aguarde a aprovação de Pai Luiz para entrar na Sala.");
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setMsg("Este WhatsApp já tem cadastro. Toca em “Já tenho cadastro — entrar” e entra com tua senha. Se não lembrares a senha, fala com a Casa pelo WhatsApp.");
+          return;
+        }
+        setMsg("Cadastro feito. Aguarde a aprovação de Pai Luiz. Depois é só entrar aqui com teu WhatsApp e tua senha — não precisa de e-mail.");
       } else {
+        const texto = identificador.trim();
+        let email;
+        if (texto.includes("@")) {
+          email = texto.toLowerCase();
+        } else {
+          const digitos = normalizarWhats(texto);
+          if (!whatsValido(digitos)) { setMsg("Confere o WhatsApp: precisa ter DDD + número, por exemplo (51) 99999-9999. Quem já tinha cadastro com e-mail pode digitar o e-mail."); return; }
+          email = emailDoWhats(digitos);
+        }
         const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
         if (error) throw error;
       }
-    } catch (err) { setMsg("Não deu: " + (err.message || err)); }
-    setOcupado(false);
+    } catch (err) { setMsg(traduzirErro(err, modo)); }
+    finally { setOcupado(false); }
   }
   return (
     <div className="cartao">
       <h2>{modo === "cadastrar" ? "Pedir entrada na Sala" : "Entrar na Sala"}</h2>
       <p>Espaço dos filhos e alunos identificados. Quem se cadastra aguarda a aprovação de Pai Luiz.</p>
       <form onSubmit={enviar} className="formulario">
-        {modo === "cadastrar" && <>
+        {modo === "cadastrar" ? <>
           <label>Nome completo<input required value={nome} onChange={e => setNome(e.target.value)} autoComplete="name" /></label>
-          <label>WhatsApp<input required value={whatsapp} onChange={e => setWhatsapp(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="(51) 99999-9999" /></label>
-        </>}
-        <label>E-mail<input required type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
-        <label>Senha<input required type="password" minLength={6} value={senha} onChange={e => setSenha(e.target.value)} autoComplete={modo === "cadastrar" ? "new-password" : "current-password"} /></label>
+          <label>Teu WhatsApp (com DDD)<input required value={whatsapp} onChange={e => setWhatsapp(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="(51) 99999-9999" /></label>
+        </> : (
+          <label>Teu WhatsApp (com DDD)<input required value={identificador} onChange={e => setIdentificador(e.target.value)} autoComplete="username" placeholder="(51) 99999-9999" />
+            <small>Quem já tinha cadastro com e-mail pode digitar o e-mail aqui.</small></label>
+        )}
+        <label>Senha<input required type="password" minLength={6} value={senha} onChange={e => setSenha(e.target.value)} autoComplete={modo === "cadastrar" ? "new-password" : "current-password"} />
+          {modo === "cadastrar" && <small>Escolhe uma senha com pelo menos 6 letras ou números e guarda bem: é com ela e teu WhatsApp que vais entrar.</small>}</label>
         {msg && <p className="aviso" role="status">{msg}</p>}
         <button className="botao" disabled={ocupado}>{ocupado ? "Aguarde…" : modo === "cadastrar" ? "Enviar pedido de entrada" : "Entrar"}</button>
       </form>
-      <button className="botao secundario" onClick={() => setModo(modo === "cadastrar" ? "entrar" : "cadastrar")}>
+      {modo === "entrar" && (
+        <p><strong>Esqueci minha senha:</strong> como a entrada é pelo WhatsApp, não chega e-mail de recuperação.{" "}
+          <a href={WHATSAPP_CASA} target="_blank" rel="noreferrer">Fala com a Casa pelo WhatsApp</a> que a gente resolve.</p>
+      )}
+      <button className="botao secundario" onClick={() => { setModo(modo === "cadastrar" ? "entrar" : "cadastrar"); setMsg(""); }}>
         {modo === "cadastrar" ? "Já tenho cadastro — entrar" : "Ainda não tenho cadastro — pedir entrada"}
       </button>
     </div>

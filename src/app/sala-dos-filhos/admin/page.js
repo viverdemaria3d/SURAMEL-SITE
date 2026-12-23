@@ -19,6 +19,7 @@ function Admin() {
   const [niveis, setNiveis] = useState([]);
   const [liberacoes, setLiberacoes] = useState([]);
   const [mostrarBloqueados, setMostrarBloqueados] = useState(false);
+  const [confirmandoAdmin, setConfirmandoAdmin] = useState(null);
   const [filhoSel, setFilhoSel] = useState("");
   const [gravacao, setGravacao] = useState({ titulo: "", data: "", link: "", descricao: "" });
   const [pergunta, setPergunta] = useState({ numero: 1, ciclo: "", texto: "", reflexao: "", encerramento: "" });
@@ -160,6 +161,25 @@ function Admin() {
     const m = materiais.find(x => x.id === id);
     if (m) setMaterial({ id: m.id, titulo: m.titulo, descricao: m.descricao || "", publicada: m.publicada, nivel_minimo: m.nivel_minimo });
   }
+  // Administração: campo perfis.perfil ('admin'/'filho'). A regra
+  // perfis_admin (RLS) já deixa a administração atualizar perfis.
+  // Nunca retirar o último administrador aprovado.
+  async function alternarAdmin(perfil) {
+    const virarAdmin = perfil.perfil !== "admin";
+    if (!virarAdmin && perfis.filter(p => p.perfil === "admin" && p.status === "aprovado").length <= 1) {
+      setConfirmandoAdmin(null);
+      return setMsg("Não dá para retirar: " + perfil.nome + " é a única administração aprovada da Casa.");
+    }
+    const { data, error } = await supabase.from("perfis")
+      .update({ perfil: virarAdmin ? "admin" : "filho", status: "aprovado" })
+      .eq("id", perfil.id).select();
+    if (error) return erro(error);
+    if (!data?.length) return setMsg("Não deu: o banco não deixou alterar " + perfil.nome + ". Avise a Sara.");
+    setConfirmandoAdmin(null);
+    ok(virarAdmin ? perfil.nome + " agora é administração da Casa. Na próxima entrada dela já aparece a Administração."
+      : perfil.nome + " voltou a ser só filho(a) da Casa, sem administração.");
+    carregar();
+  }
   async function mudarNivel(perfil, nivel) {
     const { error } = await supabase.from("perfis").update({ nivel: Number(nivel) }).eq("id", perfil.id);
     if (error) return erro(error);
@@ -242,6 +262,21 @@ function Admin() {
                 {filhoSel === p.id && materiais.filter(m => m.publicada && m.nivel_minimo > (p.nivel || 1)).length === 0 &&
                   <p>Este filho já alcança todos os materiais publicados pelo nível.</p>}
               </div>)}
+            {p.status === "aprovado" && (confirmandoAdmin === p.id ? (
+              <div className="formulario">
+                <p><strong>{p.perfil === "admin"
+                  ? "Retirar a administração de " + p.nome + "? Ela(e) continua filho(a) aprovado(a), só perde a Administração."
+                  : "Tornar " + p.nome + " administrador(a) da Casa? Vai poder aprovar filhos, publicar avisos e mexer em tudo da Administração."}</strong></p>
+                <button className="botao" onClick={() => alternarAdmin(p)}>
+                  {p.perfil === "admin" ? "Sim, retirar administração" : "Sim, tornar administrador(a)"}</button>
+                <button className="botao secundario" onClick={() => setConfirmandoAdmin(null)}>Não, deixar como está</button>
+              </div>
+            ) : p.perfil === "admin" && perfis.filter(x => x.perfil === "admin" && x.status === "aprovado").length <= 1 ? (
+              <p><strong>Única administração da Casa</strong> — para retirar, primeiro torne outra pessoa administradora.</p>
+            ) : (
+              <button className="botao" onClick={() => setConfirmandoAdmin(p.id)}>
+                {p.perfil === "admin" ? "Retirar administração de " + p.nome : "Tornar " + p.nome + " administrador(a)"}</button>
+            ))}
             {p.perfil !== "admin" && (p.status === "aprovado"
               ? <button className="botao secundario" onClick={() => decidir(p, "bloqueado")}>Bloquear {p.nome}</button>
               : <button className="botao" onClick={() => decidir(p, "aprovado")}>Liberar {p.nome}</button>)}
